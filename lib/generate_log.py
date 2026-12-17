@@ -1,5 +1,6 @@
 from datetime import datetime
 
+
 def generate_log(data):
     if not isinstance(data, list):
         raise ValueError("Data should be a list of log entries.")
@@ -16,15 +17,12 @@ def generate_log(data):
 def fetch_data():
     import requests
 
-    response = requests.get("https://jsonplaceholder.typicode.com/posts/1")
-    if response.status_code == 200:
-        return response.json()
-    return {}
-
-
-if __name__ == "__main__":
-    log_data = ["User logged in", "User updated profile", "Report exported"]
-    generate_log(log_data)
-
-    post = fetch_data()
-    print("Fetched Post Title:", post.get("title", "No title found"))
+    response = requests.get(
+        "https://jsonplaceholder.typicode.com/posts/1",
+        timeout=10,
+    )
+    response.raise_for_status()
+    post = response.json()
+    if not isinstance(post, dict):
+        raise ValueError("The API response must be a JSON object.")
+    return post
